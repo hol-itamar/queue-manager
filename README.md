@@ -1,2 +1,23 @@
-# queue-manager
-queue-manager home task
+modules:
+-
+
+- 1. API: responsible for getting and returning requests (mainly queue from the user)
+- 2. Service: responsible for the logical gates and connecting all the other modules
+- 3. repo: reading and writing to files
+- 4. measurement: statistics of past queue
+
+file selection:
+the file we use in this assignment is *SQLite*, it chosen because in the 
+queue we read a write a lot of single queues also we want parallel user to be 
+able to serve a queue (servers) and to be added to the queue (customers), and if the site is collapse the line and the
+history is kept safe.
+
+first requirements of the system:
+- 
+- customer can add as many queue as he wants
+- the queue will have a priority list (for exemple: "online", "real"), The lower the priority, the later the turn will be received.
+- the system will save the queue in history with useful data for the measurement module: id, customer id, time for creation, priority, time it was served.
+- the line can add up to 1000 people at current time, if someone want to be added he will receive an error. 
+- the history of the queue for now is 1 million lines
+- when costumer is added to the line it will receive a message of being successfully added to queue and id-queue and average waiting time. 
+- else he will get error message.
