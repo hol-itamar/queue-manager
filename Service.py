@@ -52,12 +52,22 @@ class Service:
                     return i
             return -1
 
+        def add_to_history(to_history):
+            if not to_history:
+                return
+            to_history.set_serve_time(serve_time=time.time())
+            self.history.add_to_file(to_history)
+
         index = find_first_queue()
+
         curr_line = self.queues_list[index].pop_from_file()
-        to_history = SingleQueue(curr_line[1], curr_line[2], curr_line[3])
-        to_history.set_serve_time(serve_time=time.time())
-        self.history.add_to_file(to_history)
-        return curr_line[0], curr_line[1]
+        if not curr_line:
+            return None
+
+        queue = SingleQueue(curr_line[1], curr_line[2], curr_line[3])
+        add_to_history(queue)
+
+        return curr_line[1], curr_line[2]
 
 
     def show_line(self):
