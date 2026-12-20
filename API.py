@@ -1,0 +1,1 @@
+#if the waiting time is None it cant be determent

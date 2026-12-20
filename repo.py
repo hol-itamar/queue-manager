@@ -1,19 +1,22 @@
 import sqlite3
 from abc import ABC, abstractmethod
-
+import os
 
 
 class Repo(ABC):
-    def __init__(self, folder, name, data_table, data_insert):
-        """
-        if the is no priory list enter [] or None value
-        """
-
-        # todo:: add the right edge case: folder == ""
-        if folder is None:
-            raise "the folder root for the file is not valid"
+    def __init__(self, folder="", name="database", data_table="", data_insert=""):
         if name is None or name == "":
-            raise "the name for the file is not valid"
+            raise Exception(f"the name of the file it's: {folder}")
+        if data_table is None or data_table == "":
+            raise Exception(f"can't add queues to line because the meta-data is {data_table}")
+        if data_insert is None or data_insert == "":
+            raise Exception(f"can't add queues to line because the meta-data is {data_insert}")
+        if folder is not None and not os.path.isdir(folder):
+            raise Exception(f"the path \"{folder}\" root is not a folder")
+        if folder is None or folder == "":
+            raise Exception(f"the path root is not a folder it's: {folder}")
+        if folder is None:
+            raise Exception(f"the path root is {folder}")
 
         file_path = folder + "\\" + name +".db"
 
@@ -66,9 +69,11 @@ class Repo(ABC):
     def get_n_latest(self, n):
         """
         :return
-        :param n: the latest n queues
+        :param n: the latest n queues (if the is less it will return all the queues
         :return: tuple of (id, name, adding_time, serve_time)
         """
+        if n < 0:
+            return None
         connection = sqlite3.connect(self.file_path)
         cursor = connection.cursor()
 
@@ -82,6 +87,17 @@ class Repo(ABC):
         connection.commit()
         connection.close()
         return line
+
+    def count_rows(self):
+        connection = sqlite3.connect(self.file_path)
+        cursor = connection.cursor()
+
+        cursor.execute(f"SELECT Count(*) FROM data")
+        rows_count = cursor.fetchone()
+        connection.commit()
+        connection.close()
+        return rows_count[0]
+
 
     def see_file(self):
         if self.is_empty():
@@ -101,7 +117,8 @@ class Repo(ABC):
 class QueueRepo(Repo):
 
     def add_to_file(self, queue):
-        ##todo:: add edge cases
+        if not queue:
+            return True
 
         connection = sqlite3.connect(self.file_path)
         cursor = connection.cursor()
@@ -122,7 +139,9 @@ class HistoryRepo(Repo):
         self.history_max = history_max
 
     def add_to_file(self, queue):
-        ##todo:: add edge cases
+        if not queue:
+            return True
+
         self.history_size += 1
 
         if self.history_size >= self.history_max:
@@ -197,3 +216,11 @@ None
 # q.add_to_file(SingleQueue(4, "itai4", time.time()))
 #
 # print(q.get_n_latest(4))
+
+# from queue_tables import database_table, database_insert
+# from SingleQueue import SingleQueue
+#
+# q = QueueRepo("C:\\Users\\hoita\\PycharmProjects\\queue_manger\\repos", "normal", database_table, database_insert)
+# print(type(q.count_rows()))
+# q.add_to_file(SingleQueue(1, "itai1", 1))
+# print(q.count_rows())

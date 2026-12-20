@@ -1,7 +1,7 @@
 from repo import Repo
 
 def average_of_n(queues):
-    if len(queues) <= 0:
+    if queues is None or len(queues) <= 0:
         return None
 
     sum_of_waiting_time = 0
