@@ -10,7 +10,7 @@ file selection:
 the file we use in this assignment is *SQLite*, it chosen because in the 
 queue we read a write a lot of single queues also we want parallel user to be 
 able to serve a queue (servers) and to be added to the queue (customers), and if the site is collapse the line and the
-history is kept safe.
+history is kept safe, for this assignment with resealable traffic is enough 
 
 first requirements of the system:
 - 
@@ -21,3 +21,10 @@ first requirements of the system:
 - the history of the queue for now is 1 million lines
 - when costumer is added to the line it will receive a message of being successfully added to queue and id-queue and average waiting time. 
 - else he will get error message.
+
+future req:
+- customer can remove them self from queue, the history will have line for "why the queue closed?" with "served" and "abandoned"
+- special server for specific priory line (for online queue for example)
+
+problems:
+the sqlite cannot save datetime type, for now is only time type
