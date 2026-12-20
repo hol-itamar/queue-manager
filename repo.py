@@ -1,10 +1,10 @@
 import sqlite3
-import time
-
 from abc import ABC, abstractmethod
 
+
+
 class Repo(ABC):
-    def __init__(self, folder, name):
+    def __init__(self, folder, name, data_table, data_insert):
         """
         if the is no priory list enter [] or None value
         """
@@ -16,13 +16,19 @@ class Repo(ABC):
             raise "the name for the file is not valid"
 
         file_path = folder + "\\" + name +".db"
+
         connection = sqlite3.connect(file_path)
-        print(f"{name} file built successfully")
+        cursor = connection.cursor()
+        cursor.execute(data_table)
+        connection.commit()
         connection.close()
+        print(f"{name} file built successfully")
 
         self.file_path = file_path
+        self.data_table = data_table
+        self.data_insert = data_insert
 
-    #todo:: fix non empty file
+
     def is_empty(self):
         connection = sqlite3.connect(self.file_path)
         cursor = connection.cursor()
@@ -37,10 +43,13 @@ class Repo(ABC):
 
 
     @abstractmethod
-    def add_to_file(self, data):
+    def add_to_file(self, queue):
         pass
 
     def pop_from_file(self):
+        if self.is_empty():
+            return None
+
         connection = sqlite3.connect(self.file_path)
         cursor = connection.cursor()
 
@@ -52,6 +61,21 @@ class Repo(ABC):
         connection.commit()
         connection.close()
 
+        return line
+
+    def get_n_latest(self, n):
+        connection = sqlite3.connect(self.file_path)
+        cursor = connection.cursor()
+
+        cursor.execute(f"SELECT * FROM data ORDER BY ROWID DESC LIMIT {n}")
+        rows = cursor.fetchall()
+
+        line = []
+        for row in rows:
+            line.append(row)
+
+        connection.commit()
+        connection.close()
         return line
 
     def see_file(self):
@@ -70,129 +94,89 @@ class Repo(ABC):
         connection.close()
 
 class QueueRepo(Repo):
-    def __init__(self, folder, name):
-        super().__init__(folder, name)
-        connection = sqlite3.connect(self.file_path)
-        cursor = connection.cursor()
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS data (
-                id INTEGER PRIMARY KEY,
-                id_temp INTEGER,
-                name TEXT,
-                time TIMESTAMP
-            )
-        """)
-        connection.commit()
-        connection.close()
 
-    def add_to_file(self, data):
+    def add_to_file(self, queue):
         ##todo:: add edge cases
-        id_temp, name, time_stamp = data[0], data[1], data[2]
+
         connection = sqlite3.connect(self.file_path)
         cursor = connection.cursor()
 
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS data (
-                id INTEGER PRIMARY KEY,
-                id_temp INTEGER,
-                name TEXT,
-                time TIMESTAMP
-            )
-        """)
+        cursor.execute(self.data_table)
 
-        cursor.execute(
-            "INSERT INTO data (id_temp, name, time) VALUES (?, ?, ?)",
-            (id_temp, name, time_stamp)
-        )
+        cursor.execute(self.data_insert,queue.make_tuple())
         connection.commit()
         connection.close()
 
         return True
 
 class HistoryRepo(Repo):
-    def __init__(self, folder, name, history_max):
-        super().__init__(folder, name)
-
-        connection = sqlite3.connect(self.file_path)
-        cursor = connection.cursor()
-        cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS historyData (
-                        id INTEGER PRIMARY KEY,
-                        id_temp INTEGER,
-                        name TEXT,
-                        start_time TIMESTAMP,
-                        end_time TIMESTAMP
-                    )
-                """)
-
-        connection.commit()
-        connection.close()
+    def __init__(self, folder, name, data_table, data_insert, history_max):
+        super().__init__(folder, name, data_table, data_insert)
 
         self.history_size = 0
         self.history_max = history_max
 
-    def add_to_file(self, data):
+    def add_to_file(self, queue):
         ##todo:: add edge cases
         self.history_size += 1
-
-        id_temp, name, start_time_stamp, end_time_stamp = data[0], data[1], data[2], data[3]
-
-        connection = sqlite3.connect(self.file_path)
-        cursor = connection.cursor()
 
         if self.history_size >= self.history_max:
             self.pop_from_file()
             self.history_size -= 1
 
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS historyData (
-                id INTEGER PRIMARY KEY,
-                id_temp INTEGER,
-                name TEXT,
-                start_time TIMESTAMP,
-                end_time TIMESTAMP
-            )
-        """)
 
-        cursor.execute(
-            "INSERT INTO historyData (id_temp, name, start_time, end_time) VALUES (?, ?, ?, ?)",
-            (id_temp, name, start_time_stamp, end_time_stamp)
-        )
+        connection = sqlite3.connect(self.file_path)
+        cursor = connection.cursor()
+
+        cursor.execute(self.data_table)
+        cursor.execute(self.data_insert, queue.make_tuple())
+
         connection.commit()
         connection.close()
 
         return True
 
+# from queue_tables import history_table, history_insert
+# import time #todo::remove
+# from SingleQueue import SingleQueue
+# q = QueueRepo("C:\\Users\\hoita\\PycharmProjects\\queue_manger\\repos", "online", history_table, history_insert)
+# qe = SingleQueue(1, "itai1", time.time())
+# q.add_to_file(qe)
+#
+# print(q.pop_from_file())
+# print(q.pop_from_file())
+#
+# q.add_to_file(SingleQueue(2, "itai2", time.time()))
+# q.add_to_file(SingleQueue(3, "itai3", time.time()))
+#
+# print(q.pop_from_file())
+# q.see_file()
+# print("end")
+#
+# q = HistoryRepo("C:\\Users\\hoita\\PycharmProjects\\queue_manger\\repos", "real", history_table, history_insert, 1000)
+# qe = SingleQueue(1, "itai1", time.time())
+# q.add_to_file(qe)
+#
+# print(q.pop_from_file())
+# print(q.pop_from_file())
+#
+# q.add_to_file(SingleQueue(2, "itai2", time.time()))
+# q.add_to_file(SingleQueue(3, "itai3", time.time()))
+#
+# print(q.pop_from_file())
+# q.see_file()
 
-#q = QueueRepo("C:\\Users\\hoita\\PycharmProjects\\queue_manger\\repos", "online")
+expected = """
+online file built successfully
+(1, 1, 'itai1', 1797787777.2727106, 0)
+None
+(1, 2, 'itai2', 1797787777.2932377, 0)
+(2, 3, 'itai3', 1797787777.300077, 0)
+end
+real file built successfully
+(1, 1, 'itai1', 1797787777.3278797, 0)
+None
+(1, 2, 'itai2', 1797787777.3475344, 0)
+(2, 3, 'itai3', 1797787777.35267, 0)
 
-# q.add_to_file([1, "itai", time.time()])
-# print(q.pop_from_file())
-# print(q.is_empty())
-# q.add_to_file([2, "mama", time.time()])
-# q.add_to_file([3, "yaki", time.time()])
-#
-# print(q.pop_from_file())
-# q.see_file()
-# print(q.is_empty())
-
-#
-# q.add_to_file(1, "itai", time.time())
-# time.sleep(0.5)
-# q.add_to_file(2, "hana", time.time())
-# time.sleep(0.5)
-# q.add_to_file(3,"mama", time.time())
-# time.sleep(0.5)
-# q.add_to_file(4, "abba", time.time())
-#
-# print(q.pop_from_file())
-# print(q.pop_from_file())
-# print(q.pop_from_file())
-# print(q.pop_from_file())
-# print(q.is_empty())
-# q.see_file()
-#
-# q.add_to_file(5, "abba", time.time())
-# q.see_file()
-# print(q.is_empty())
-# q.see_file()
+"""
