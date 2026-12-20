@@ -64,6 +64,11 @@ class Repo(ABC):
         return line
 
     def get_n_latest(self, n):
+        """
+        :return
+        :param n: the latest n queues
+        :return: tuple of (id, name, adding_time, serve_time)
+        """
         connection = sqlite3.connect(self.file_path)
         cursor = connection.cursor()
 
@@ -180,3 +185,15 @@ None
 (2, 3, 'itai3', 1797787777.35267, 0)
 
 """
+
+# from queue_tables import history_table, history_insert
+# import time #todo::remove
+# from SingleQueue import SingleQueue
+# q = QueueRepo("C:\\Users\\hoita\\PycharmProjects\\queue_manger\\repos", "online", history_table, history_insert)
+# # qe = SingleQueue(1, "itai1", time.time())
+# q.add_to_file(SingleQueue(1, "itai1", time.time()))
+# q.add_to_file(SingleQueue(2, "itai2", time.time()))
+# q.add_to_file(SingleQueue(3, "itai3", time.time()))
+# q.add_to_file(SingleQueue(4, "itai4", time.time()))
+#
+# print(q.get_n_latest(4))

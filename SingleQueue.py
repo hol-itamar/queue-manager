@@ -4,7 +4,7 @@ class SingleQueue:
         self._id_queue = id_queue
         self._name = name
         self._add_time = add_time
-        self._serve_time = 0
+        self._serve_time = -1
 
     def get_id(self):
         return self._id_queue
