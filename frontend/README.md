@@ -64,6 +64,7 @@ All settings are environment variables, read at build time (see `.env.example`):
      ```json
      { "source": "/api/:path*", "destination": "https://your-api.example.com/api/:path*" }
      ```
+   This project uses option B: `vercel.json` forwards `/api/*` to `https://queue-manager.fly.dev/api/*`.
 4. Deploy. Every push to `main` redeploys, and every pull request gets a preview URL.
 
 Environment variables are baked in at build time, so changing one in Vercel requires a redeploy.
