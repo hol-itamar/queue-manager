@@ -96,7 +96,7 @@ class Service:
         queue = self.__create_queue(curr_line[1], curr_line[2], curr_line[3], time.time())
         self.history.add_to_file(queue)
         self.counter -= 1
-        return curr_line[1], curr_line[2]
+        return queue.get_id(), queue.get_name(), priority_list[index], queue.get_joined_at(), queue.get_serve_time()
 
 
     def get_line(self):

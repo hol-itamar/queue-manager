@@ -10,6 +10,6 @@ database_table = """
 
 database_insert = "INSERT INTO data (id_temp, name, start_time, end_time) VALUES (?, ?, ?, ?)"
 
-priority_list = {}
+priority_list = ["online", "real"]
 history_max = 1000000
 max_capacity = 100

@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from Service import Service
+from pydantic import BaseModel
 
 folder = "/data"
 service = Service(folder)
@@ -17,10 +18,14 @@ async def get_settings():
              "max_capacity": service.get_max_capacity()}
 
 
+class Ticket(BaseModel):
+    name: str
+    priority: str
+
 @app.post("/api/queue")
-async def post_queue(name: str, priority: str):
-    line_id, estimated_waiting_time, joined_at, position = service.add_queue(name, priority)
-    return {"ticket": {"id": line_id, "name": name, "priority": priority, "joined_at": joined_at},
+async def post_queue(ticket: Ticket):
+    line_id, estimated_waiting_time, joined_at, position = service.add_queue(ticket.name, ticket.priority)
+    return {"ticket": {"id": line_id, "name": ticket.name, "priority": ticket.priority, "joined_at": joined_at},
             "position": position, "average_wait_seconds": estimated_waiting_time}
 
 
@@ -29,6 +34,7 @@ async def get_line():
     lines = service.get_line()
     return lines
 
+
 @app.post("/api/queue/serve")
 async def serve():
     line_id, name, priority, joined_at, ended_at = service.serve_queue()
@@ -36,6 +42,6 @@ async def serve():
             "ended_at": ended_at, "outcome": "served", "wait_seconds": ended_at - joined_at}
 
 @app.get("/api/history")
-async def get_history(limit):
+async def get_history(limit: int):
     history = service.get_history(limit)
     return history

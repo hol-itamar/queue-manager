@@ -20,6 +20,9 @@ class SingleQueue:
     def get_joined_at(self):
         return self._joined_at
 
+    def get_serve_time(self):
+        return self._time_being_served
+
     def set_serve_time(self, serve_time):
         self._time_being_served = serve_time
 
