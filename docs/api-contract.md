@@ -6,6 +6,19 @@ The frontend's typed version of this contract lives in
 [`frontend/src/api/httpClient.ts`](../frontend/src/api/httpClient.ts). If a route here
 changes, only that one file changes.
 
+## Implemented so far
+
+The current `API.py` covers part of this contract. The frontend adapts through feature flags
+(see `frontend/README.md`), so these differences don't break it:
+
+| Contract | Current API | Frontend handles it by |
+|---|---|---|
+| `POST /api/queue` with a JSON body | `name` and `priority` as query parameters | Sending query parameters (`VITE_FEATURE_JOIN_BODY` off) |
+| `POST /api/queue/serve` returns 204 when nobody is waiting | Not handled yet | Disabling **Call next** while every line is empty |
+| `GET /api/history` returns a `Page` | Returns the latest `limit` rows | Fetching up to 200 rows, then paging and filtering in the browser |
+| `GET /api/stats` | Not implemented | Calculating stats from the line and history |
+| `POST /api/auth/login`, `DELETE /api/queue/{id}`, serve `{"priority"}` | Not implemented | Hiding staff sign-in, "Remove from line" and the "Serve from" picker |
+
 ## Conventions
 
 - Base path: `/api`. Example: `GET /api/queue`.

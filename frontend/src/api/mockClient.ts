@@ -1,5 +1,6 @@
 import type { QueueApi } from './client'
 import { ApiError } from './errors'
+import { config } from '../config'
 import { staffSession } from './session'
 import type { HistoryEntry, Line, Outcome, Settings, Ticket } from './types'
 
@@ -26,6 +27,8 @@ export interface MockOptions {
   averageWindow?: number
   /** Staff password for serving and removing. */
   staffPassword?: string
+  /** Whether serving/removing need a staff token (mirrors VITE_FEATURE_STAFF_LOGIN). */
+  requireStaffLogin?: boolean
   /** Where the "Authorization header" comes from. Defaults to the app's staff session. */
   getToken?: () => string | null
   /** Called on a rejected token, like the HTTP client forgetting it on a 401. */
@@ -47,6 +50,7 @@ export function createMockClient(options: MockOptions = {}): QueueApi {
     now = () => Date.now() / 1000,
     averageWindow = 10,
     staffPassword = 'staff',
+    requireStaffLogin = config.features.staffLogin,
     getToken = () => staffSession.token(),
     onUnauthorized = () => staffSession.clear(),
   } = options
@@ -58,6 +62,7 @@ export function createMockClient(options: MockOptions = {}): QueueApi {
   const SESSION_SECONDS = 8 * 3600
 
   function requireStaff(action: string) {
+    if (!requireStaffLogin) return
     const token = getToken()
     const expires = token ? sessions.get(token) : undefined
     if (!token || expires === undefined || expires <= now()) {

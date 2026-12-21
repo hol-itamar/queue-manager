@@ -7,6 +7,7 @@ import type { HistoryEntry, QueueSnapshot, Ticket } from '../../api/types'
 import { useHistory, useServeNext } from '../../hooks/queries'
 import { useStaffAuth } from '../../hooks/staffAuthContext'
 import { formatClock, formatWait } from '../../lib/format'
+import { config } from '../../config'
 import { lineFill, lineLabel } from '../../lib/lines'
 
 interface ServingDeskProps {
@@ -28,6 +29,8 @@ export function ServingDesk({ snapshot, priorities }: ServingDeskProps) {
 
   const current = newest(serve.data ?? undefined, latest.data?.items[0])
   const nextUp = findNext(snapshot, deskLine)
+  // Known empty: don't call. (Also spares a backend that can't answer "nobody waiting".)
+  const nobodyWaiting = snapshot !== undefined && nextUp === undefined
 
   const serveAsStaff = () =>
     serve.mutate(
@@ -44,7 +47,7 @@ export function ServingDesk({ snapshot, priorities }: ServingDeskProps) {
     )
 
   const callNext = () => {
-    if (serve.isPending) return
+    if (serve.isPending || nobodyWaiting) return
     requireStaff(serveAsStaff, 'Sign in to call the next person.')
   }
 
@@ -89,7 +92,7 @@ export function ServingDesk({ snapshot, priorities }: ServingDeskProps) {
         <button
           type="button"
           onClick={callNext}
-          disabled={serve.isPending}
+          disabled={serve.isPending || nobodyWaiting}
           aria-keyshortcuts="N"
           className="inline-flex h-12 items-center gap-2.5 rounded-lg bg-white px-5 text-base font-semibold text-ink transition-colors hover:bg-[#e8ecf5] disabled:opacity-60"
         >
@@ -100,6 +103,7 @@ export function ServingDesk({ snapshot, priorities }: ServingDeskProps) {
           )}
           Call next
         </button>
+        {config.features.deskLineFilter && (
         <div className="flex flex-col gap-1">
           <label htmlFor={selectId} className="text-xs text-white/65">
             Serve from
@@ -118,6 +122,7 @@ export function ServingDesk({ snapshot, priorities }: ServingDeskProps) {
             ))}
           </select>
         </div>
+        )}
       </div>
 
       <p className="mt-4 text-sm text-white/65">
@@ -130,7 +135,7 @@ export function ServingDesk({ snapshot, priorities }: ServingDeskProps) {
         )}
         <span className="hidden sm:inline"> Shortcut: press N.</span>
       </p>
-      {!signedIn && <p className="mt-1 text-sm text-white/65">Calling and removing people needs the staff password.</p>}
+      {config.features.staffLogin && !signedIn && <p className="mt-1 text-sm text-white/65">Calling and removing people needs the staff password.</p>}
     </section>
   )
 }

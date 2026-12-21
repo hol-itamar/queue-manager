@@ -89,6 +89,7 @@ function LiveToggle() {
 
 function StaffButton() {
   const { signedIn, requireStaff, signOut } = useStaffAuth()
+  if (!config.features.staffLogin) return null
   const base = 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 text-[0.8125rem] text-ink-soft hover:text-ink'
   return signedIn ? (
     <button type="button" onClick={signOut} className={clsx(base, 'hover:bg-ink/5')} aria-label="Sign out of staff" title="Signed in as staff">

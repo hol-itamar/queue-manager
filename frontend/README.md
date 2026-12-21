@@ -27,7 +27,7 @@ Then open http://localhost:5173.
 | Command | What it does |
 |---|---|
 | `npm run dev` | Dev server, `/api` forwarded to `DEV_PROXY_TARGET` (default `http://localhost:8000`) |
-| `npm run dev:mock` | Dev server with the in-browser mock backend (`.env.mock`). Staff password: `staff` |
+| `npm run dev:mock` | Dev server with the in-browser mock backend (`.env.mock`). Staff password, if sign-in is on: `staff` |
 | `npm test` | Unit tests (Vitest) |
 | `npm run typecheck` / `npm run lint` | TypeScript and oxlint |
 | `npm run build` | Production build into `dist/` |
@@ -43,6 +43,16 @@ All settings are environment variables, read at build time (see `.env.example`):
 | `VITE_USE_MOCK` | `false` | `true` = use the in-browser fake backend |
 | `VITE_POLL_INTERVAL_MS` | `3000` | How often live screens refresh |
 | `DEV_PROXY_TARGET` | `http://localhost:8000` | Local dev only: where `/api` is forwarded |
+
+**Optional backend features.** The UI only offers what the API implements. Each flag defaults to off; set it to `true` once the matching endpoint exists.
+
+| Variable | Turns on | Needs |
+|---|---|---|
+| `VITE_FEATURE_STAFF_LOGIN` | Staff sign-in before calling next or removing | `POST /api/auth/login` + bearer token check |
+| `VITE_FEATURE_REMOVE` | "Remove from line" button | `DELETE /api/queue/{id}` |
+| `VITE_FEATURE_DESK_FILTER` | "Serve from" line picker at the desk | `POST /api/queue/serve` reading `{"priority"}` |
+| `VITE_FEATURE_STATS` | Stats from the server | `GET /api/stats` (off = calculated in the browser from the line and history) |
+| `VITE_FEATURE_JOIN_BODY` | Join sends a JSON body | `POST /api/queue` with a body model (off = `?name=&priority=` query parameters) |
 
 ## Deploying to Vercel
 
@@ -131,6 +141,7 @@ All form fields have labels. "Now serving" and the customer's place are `aria-li
 
 ## Known gaps and next steps
 
+- **Calculated stats.** Without `GET /api/stats`, totals cover only the most recent 200 history rows, the most the browser fetches.
 - **One shared staff password.** That's enough for one team. With several desks or roles, the next step is per-user accounts (or OAuth/OIDC) with roles, and a 403 for a desk that isn't allowed to serve a given line. History is public for now; it could move behind the same sign-in.
 - **No rate limiting on `/join`.** A public join form should limit requests per IP to stop someone filling the line up to the capacity limit.
 - **Polling, not push.** See the SSE upgrade above.

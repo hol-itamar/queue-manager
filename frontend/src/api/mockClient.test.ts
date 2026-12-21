@@ -15,6 +15,7 @@ async function setup(overrides: { max_capacity?: number; signIn?: boolean } = {}
     now: () => clock,
     averageWindow: 3,
     staffPassword: 'secret',
+    requireStaffLogin: true,
     getToken: () => token,
     onUnauthorized: () => (token = null),
   })

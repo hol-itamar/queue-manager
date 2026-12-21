@@ -11,6 +11,7 @@ import { Skeleton, StateMessage } from '../components/ui/StateMessage'
 import { useLeave, useSettings, useSnapshot, useStats } from '../hooks/queries'
 import { useStaffAuth } from '../hooks/staffAuthContext'
 import { useWaitingSamples } from '../hooks/useWaitingSamples'
+import { config } from '../config'
 import { formatWait } from '../lib/format'
 import { lineLabel } from '../lib/lines'
 import { useNow } from '../lib/useNow'
@@ -94,7 +95,7 @@ export function BoardPage() {
                     placeOffset={offsets[i] ?? 0}
                     averageWait={stats.data?.lines.find((l) => l.priority === line.priority)?.average_wait_seconds}
                     now={now}
-                    onRemove={askToRemove}
+                    onRemove={config.features.removeFromLine ? askToRemove : undefined}
                   />
                 ))}
           </div>

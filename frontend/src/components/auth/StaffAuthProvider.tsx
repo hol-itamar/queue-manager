@@ -21,10 +21,10 @@ export function StaffAuthProvider({ children }: { children: ReactNode }) {
 
   // An expired session still reads as signed in until the next staff action,
   // which finds it expired (staffSession.token()) and asks to sign in again.
-  const signedIn = session !== null
+  const signedIn = !config.features.staffLogin || session !== null
 
   const requireStaff = (action: () => void, reason?: string) => {
-    if (staffSession.token()) return action()
+    if (!config.features.staffLogin || staffSession.token()) return action()
     pending.current = action
     setPrompt({ reason })
   }

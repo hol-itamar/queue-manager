@@ -11,7 +11,8 @@ interface LineColumnProps {
   placeOffset: number
   averageWait: number | null | undefined
   now: number
-  onRemove: (ticket: Ticket) => void
+  /** Omit to hide the remove button (backend has no remove endpoint). */
+  onRemove?: (ticket: Ticket) => void
 }
 
 export function LineColumn({ line, priorities, placeOffset, averageWait, now, onRemove }: LineColumnProps) {
@@ -64,6 +65,7 @@ export function LineColumn({ line, priorities, placeOffset, averageWait, now, on
                 >
                   {formatWaitShort(waited)}
                 </span>
+                {onRemove && (
                 <button
                   type="button"
                   onClick={() => onRemove(ticket)}
@@ -73,6 +75,7 @@ export function LineColumn({ line, priorities, placeOffset, averageWait, now, on
                 >
                   <UserMinus className="size-4" />
                 </button>
+                )}
               </li>
             )
           })}
