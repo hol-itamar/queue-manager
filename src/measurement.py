@@ -1,5 +1,3 @@
-from repo import Repo
-
 def average_waiting_time_of_n(times):
     if times is None or len(times) <= 0:
         return None
