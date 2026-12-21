@@ -55,7 +55,7 @@ export function WaitChart({ entries, priorities, average }: WaitChartProps) {
             <button
               key={`${e.id}-${e.ended_at}`}
               type="button"
-              className="group flex h-full min-w-0 flex-1 items-end focus-visible:outline-offset-0"
+              className="group flex h-full max-w-8 min-w-0 flex-1 items-end focus-visible:outline-offset-0"
               onMouseEnter={() => setHovered(i)}
               onFocus={() => setHovered(i)}
               onBlur={() => setHovered(null)}
