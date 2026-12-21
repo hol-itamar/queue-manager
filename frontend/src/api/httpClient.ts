@@ -53,27 +53,68 @@ export function createHttpClient(baseUrl: string): QueueApi {
     return data as T
   }
 
-  /** Accepts a list, or a {items: [...]} page. Fills fields older history rows may lack. */
+  /**
+   * The current API returns SQLite rows as arrays: [rowid, id, name, start_time, end_time].
+   * Contract-shaped objects are accepted too, so either backend version works.
+   */
+  type Row = unknown[] | Record<string, unknown>
+  const field = (row: Row, index: number, key: string) => (Array.isArray(row) ? row[index] : row[key])
+  /** Fields that only exist in the object (contract) form. */
+  const objectField = (row: Row, key: string) => (Array.isArray(row) ? undefined : row[key])
+
+  /** History rows, newest first. Fills fields the current history table doesn't store. */
   function normalizeHistory(data: unknown): HistoryEntry[] {
-    const rows = Array.isArray(data) ? data : ((data as { items?: unknown[] } | null)?.items ?? [])
-    return (rows as Partial<HistoryEntry>[])
-      .map((r) => ({
-        id: Number(r.id),
-        name: String(r.name ?? ''),
-        priority: r.priority ?? null,
-        joined_at: Number(r.joined_at),
-        ended_at: Number(r.ended_at),
-        outcome: r.outcome === 'abandoned' ? ('abandoned' as const) : ('served' as const),
-        wait_seconds: r.wait_seconds ?? Number(r.ended_at) - Number(r.joined_at),
-      }))
-      .sort((a, b) => b.ended_at - a.ended_at) // newest first, whatever order the backend used
+    const rows = (Array.isArray(data) ? data : ((data as { items?: unknown[] } | null)?.items ?? [])) as Row[]
+    return rows
+      .map((r) => {
+        const joined = Number(field(r, 3, 'joined_at'))
+        const ended = Number(field(r, 4, 'ended_at'))
+        const outcome = objectField(r, 'outcome')
+        const wait = objectField(r, 'wait_seconds')
+        return {
+          id: Number(field(r, 1, 'id')),
+          name: String(field(r, 2, 'name') ?? ''),
+          priority: (objectField(r, 'priority') as string | undefined) ?? null,
+          joined_at: joined,
+          ended_at: ended,
+          outcome: outcome === 'abandoned' ? ('abandoned' as const) : ('served' as const),
+          wait_seconds: typeof wait === 'number' ? wait : ended - joined,
+        }
+      })
+      .sort((a, b) => b.ended_at - a.ended_at)
   }
 
   async function fetchHistory(): Promise<HistoryEntry[]> {
     return normalizeHistory(await request('GET', `/history?limit=${HISTORY_FETCH_LIMIT}`))
   }
 
-  const snapshot = () => request<QueueSnapshot>('GET', '/queue')
+  // Capacity comes from /settings when /queue doesn't include it. Fetched once.
+  let capacity: Promise<number> | null = null
+  const getCapacity = () =>
+    (capacity ??= request<{ max_capacity?: number }>('GET', '/settings')
+      .then((s) => s.max_capacity ?? 0)
+      .catch((err) => {
+        capacity = null
+        throw err
+      }))
+
+  /** Accepts the contract shape or the current one: a bare list of {priority, tickets: rows | null}. */
+  async function snapshot(): Promise<QueueSnapshot> {
+    const data = await request<unknown>('GET', '/queue')
+    const contract = !Array.isArray(data) ? (data as Partial<QueueSnapshot>) : null
+    const rawLines = (contract?.lines ?? data) as { priority: string; tickets: Row[] | null }[]
+    const lines = rawLines.map((line) => ({
+      priority: line.priority,
+      tickets: (line.tickets ?? []).map((t) => ({
+        id: Number(field(t, 1, 'id')),
+        name: String(field(t, 2, 'name') ?? ''),
+        priority: line.priority,
+        joined_at: Number(field(t, 3, 'joined_at')),
+      })),
+    }))
+    const waiting = lines.reduce((sum, l) => sum + l.tickets.length, 0)
+    return { lines, waiting, capacity: contract?.capacity ?? (await getCapacity()) }
+  }
 
   return {
     health: () => request('GET', '/health'),
@@ -109,7 +150,8 @@ export function createHttpClient(baseUrl: string): QueueApi {
 
     stats: async () => {
       if (config.features.statsEndpoint) return request('GET', '/stats')
-      const [snap, history] = await Promise.all([snapshot(), fetchHistory()])
+      // History failing (or missing) shouldn't hide the live numbers from the line.
+      const [snap, history] = await Promise.all([snapshot(), fetchHistory().catch(() => [])])
       return computeStats(snap, history)
     },
   }

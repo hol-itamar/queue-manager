@@ -44,4 +44,26 @@ describe('http client against the implemented API', () => {
     expect(page.total).toBe(3)
     expect(page.items.map((e) => e.id)).toEqual([3, 2])
   })
+
+  it('reads the current API: lines as a list with SQLite rows, capacity from /settings', async () => {
+    mockFetch({
+      'GET /api/queue': [{ priority: 'normal', tickets: [[1, 7, 'Noa', 100, null], [2, 8, 'Dan', 110, null]] }, { priority: 'vip', tickets: null }],
+      'GET /api/settings': { priorities: ['normal', 'vip'], max_capacity: 100 },
+    })
+    const snap = await createHttpClient('/api').snapshot()
+    expect(snap.capacity).toBe(100)
+    expect(snap.waiting).toBe(2)
+    expect(snap.lines[0]?.tickets[1]).toEqual({ id: 8, name: 'Dan', priority: 'normal', joined_at: 110 })
+    expect(snap.lines[1]?.tickets).toEqual([])
+  })
+
+  it('reads history rows as arrays and still shows stats when history fails', async () => {
+    mockFetch({ 'GET /api/history': [[5, 3, 'Noa', 100, 160]] })
+    const page = await createHttpClient('/api').history({})
+    expect(page.items[0]).toMatchObject({ id: 3, name: 'Noa', wait_seconds: 60, outcome: 'served', priority: null })
+
+    mockFetch({ 'GET /api/queue': [{ priority: 'normal', tickets: null }], 'GET /api/settings': { max_capacity: 100 } })
+    const stats = await createHttpClient('/api').stats()
+    expect(stats).toMatchObject({ waiting: 0, served_total: 0, average_wait_seconds: null })
+  })
 })
