@@ -73,7 +73,7 @@ class Service:
 
         self.counter += 1
 
-        return self.serial_id, statistics, queue.get_joined_at(), self.counter
+        return self.serial_id, self.priority_list[queues_list_index], statistics, queue.get_joined_at(), self.counter
 
 
     def serve_queue(self):
