@@ -3,3 +3,8 @@ fly.toml
 __pycache__/
 .envrc
 .venv/
+frontend/
+tests/
+docs/
+data/
+.idea/
