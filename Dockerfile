@@ -12,6 +12,4 @@ FROM python:3.12.16-slim
 WORKDIR /app
 COPY --from=builder /app/.venv .venv/
 COPY . .
-# The app lives in src/ and its modules import each other by name
-# (from Service import ...), so put src/ on the import path and run main.py's `app`.
-CMD ["/app/.venv/bin/uvicorn", "main:app", "--app-dir", "src", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["/app/.venv/bin/fastapi", "run"]
