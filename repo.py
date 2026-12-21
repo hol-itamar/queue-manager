@@ -18,7 +18,7 @@ class Repo(ABC):
         if folder is None:
             raise Exception(f"the path root is {folder}")
 
-        file_path = folder + "\\" + name +".db"
+        file_path = folder + "/" + name +".db"
 
         connection = sqlite3.connect(file_path)
         cursor = connection.cursor()
@@ -80,13 +80,9 @@ class Repo(ABC):
         cursor.execute(f"SELECT * FROM data ORDER BY ROWID DESC LIMIT {n}")
         rows = cursor.fetchall()
 
-        line = []
-        for row in rows:
-            line.append(row)
-
         connection.commit()
         connection.close()
-        return line
+        return rows
 
     def count_rows(self):
         connection = sqlite3.connect(self.file_path)
@@ -99,7 +95,7 @@ class Repo(ABC):
         return rows_count[0]
 
 
-    def see_file(self):
+    def get_file(self):
         if self.is_empty():
             return
 
@@ -109,10 +105,8 @@ class Repo(ABC):
         cursor.execute("SELECT * FROM data")
         rows = cursor.fetchall()
 
-        for row in rows:
-            print(row)
-
         connection.close()
+        return rows
 
 class QueueRepo(Repo):
 
@@ -163,7 +157,7 @@ class HistoryRepo(Repo):
 # from queue_tables import history_table, history_insert
 # import time #todo::remove
 # from SingleQueue import SingleQueue
-# q = QueueRepo("C:\\Users\\hoita\\PycharmProjects\\queue_manger\\repos", "online", history_table, history_insert)
+# q = QueueRepo("C:\\Users\\hoita\\PycharmProjects\\queue_manger\\data", "online", history_table, history_insert)
 # qe = SingleQueue(1, "itai1", time.time())
 # q.add_to_file(qe)
 #
@@ -177,7 +171,7 @@ class HistoryRepo(Repo):
 # q.see_file()
 # print("end")
 #
-# q = HistoryRepo("C:\\Users\\hoita\\PycharmProjects\\queue_manger\\repos", "real", history_table, history_insert, 1000)
+# q = HistoryRepo("C:\\Users\\hoita\\PycharmProjects\\queue_manger\\data", "real", history_table, history_insert, 1000)
 # qe = SingleQueue(1, "itai1", time.time())
 # q.add_to_file(qe)
 #
@@ -208,7 +202,7 @@ None
 # from queue_tables import history_table, history_insert
 # import time #todo::remove
 # from SingleQueue import SingleQueue
-# q = QueueRepo("C:\\Users\\hoita\\PycharmProjects\\queue_manger\\repos", "online", history_table, history_insert)
+# q = QueueRepo("C:\\Users\\hoita\\PycharmProjects\\queue_manger\\data", "online", history_table, history_insert)
 # # qe = SingleQueue(1, "itai1", time.time())
 # q.add_to_file(SingleQueue(1, "itai1", time.time()))
 # q.add_to_file(SingleQueue(2, "itai2", time.time()))
@@ -217,10 +211,11 @@ None
 #
 # print(q.get_n_latest(4))
 
-# from queue_tables import database_table, database_insert
+# from settings import database_table, database_insert
 # from SingleQueue import SingleQueue
+# #
+# q = QueueRepo("C:\\Users\\hoita\\PycharmProjects\\queue_manger\\data", "normal", database_table, database_insert)
 #
-# q = QueueRepo("C:\\Users\\hoita\\PycharmProjects\\queue_manger\\repos", "normal", database_table, database_insert)
-# print(type(q.count_rows()))
 # q.add_to_file(SingleQueue(1, "itai1", 1))
+# q.get_file()
 # print(q.count_rows())

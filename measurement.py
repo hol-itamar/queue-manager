@@ -1,13 +1,13 @@
 from repo import Repo
 
-def average_of_n(queues):
-    if queues is None or len(queues) <= 0:
+def average_waiting_time_of_n(times):
+    if times is None or len(times) <= 0:
         return None
 
     sum_of_waiting_time = 0
 
-    for i in range(len(queues)):
-        curr_waiting_time = queues[i][4] - queues[i][3]
+    for i in range(len(times)):
+        curr_waiting_time = times[i][1] - times[i][0]
         sum_of_waiting_time += curr_waiting_time
 
-    return sum_of_waiting_time / len(queues)
+    return sum_of_waiting_time / len(times)

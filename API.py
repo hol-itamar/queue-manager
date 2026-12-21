@@ -1,1 +1,41 @@
-#if the waiting time is None it cant be determent
+from fastapi import FastAPI
+from Service import Service
+
+folder = "/data"
+service = Service(folder)
+app = FastAPI()
+
+
+@app.get("/api/health")
+async def check_health():
+    return {"status": "ok"}
+
+
+@app.get("/api/settings")
+async def get_settings():
+    return {"priorities": service.get_priority_list(),
+             "max_capacity": service.get_max_capacity()}
+
+
+@app.post("/api/queue")
+async def post_queue(name: str, priority: str):
+    line_id, estimated_waiting_time, joined_at, position = service.add_queue(name, priority)
+    return {"ticket": {"id": line_id, "name": name, "priority": priority, "joined_at": joined_at},
+            "position": position, "average_wait_seconds": estimated_waiting_time}
+
+
+@app.get("/api/queue")
+async def get_line():
+    lines = service.get_line()
+    return lines
+
+@app.post("/api/queue/serve")
+async def serve():
+    line_id, name, priority, joined_at, ended_at = service.serve_queue()
+    return {"id": line_id,"name": name, "priority": priority, "joined_at": joined_at,
+            "ended_at": ended_at, "outcome": "served", "wait_seconds": ended_at - joined_at}
+
+@app.get("/api/history")
+async def get_history(limit):
+    history = service.get_history(limit)
+    return history
