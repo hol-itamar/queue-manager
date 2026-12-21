@@ -91,7 +91,7 @@ class Service:
 
         curr_line = (self.queues_list[index].pop_from_file())
         if not curr_line:
-            return None
+            return None, None, None, None, None
 
         queue = self.__create_queue(curr_line[1], curr_line[2], curr_line[3], time.time())
         self.history.add_to_file(queue)

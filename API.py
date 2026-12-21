@@ -40,6 +40,7 @@ async def serve():
     line_id, name, priority, joined_at, ended_at = service.serve_queue()
     if line_id is None:
         raise HTTPException(status_code=404, detail="Nobody is waiting")
+        return
     return {"id": line_id,"name": name, "priority": priority, "joined_at": joined_at,
             "ended_at": ended_at, "outcome": "served", "wait_seconds": ended_at - joined_at}
 
