@@ -15,11 +15,11 @@ function mockFetch(routes: Record<string, unknown>) {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('http client against the implemented API', () => {
-  it('sends join as query parameters', async () => {
+  it('sends join as a JSON body', async () => {
     const calls = mockFetch({ 'POST /api/queue': { ticket: { id: 1, name: 'Noa', priority: 'real', joined_at: 1 }, position: 1, average_wait_seconds: null } })
     const res = await createHttpClient('/api').join({ name: 'Noa Levi', priority: 'real' })
-    expect(calls[0]?.url).toBe('/api/queue?name=Noa+Levi&priority=real')
-    expect(calls[0]?.body).toBeUndefined()
+    expect(calls[0]?.url).toBe('/api/queue')
+    expect(JSON.parse(calls[0]?.body ?? '{}')).toEqual({ name: 'Noa Levi', priority: 'real' })
     expect(res.ticket.id).toBe(1)
   })
 

@@ -122,10 +122,7 @@ export function createHttpClient(baseUrl: string): QueueApi {
     login: (password) => request('POST', '/auth/login', { password }),
 
     snapshot,
-    join: (body) =>
-      config.features.joinJsonBody
-        ? request('POST', '/queue', body)
-        : request('POST', `/queue?${new URLSearchParams({ name: body.name, priority: body.priority })}`),
+    join: (body) => request('POST', '/queue', body),
 
     serveNext: async (body) => {
       try {

@@ -52,7 +52,6 @@ All settings are environment variables, read at build time (see `.env.example`):
 | `VITE_FEATURE_REMOVE` | "Remove from line" button | `DELETE /api/queue/{id}` |
 | `VITE_FEATURE_DESK_FILTER` | "Serve from" line picker at the desk | `POST /api/queue/serve` reading `{"priority"}` |
 | `VITE_FEATURE_STATS` | Stats from the server | `GET /api/stats` (off = calculated in the browser from the line and history) |
-| `VITE_FEATURE_JOIN_BODY` | Join sends a JSON body | `POST /api/queue` with a body model (off = `?name=&priority=` query parameters) |
 
 ## Deploying to Vercel
 

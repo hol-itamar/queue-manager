@@ -28,7 +28,5 @@ export const config = {
     deskLineFilter: env.VITE_FEATURE_DESK_FILTER === 'true',
     /** GET /stats. Off = stats are calculated in the browser from the line and history. */
     statsEndpoint: env.VITE_FEATURE_STATS === 'true',
-    /** POST /queue with a JSON body. Off = name and priority go in the query string. */
-    joinJsonBody: env.VITE_FEATURE_JOIN_BODY === 'true',
   },
 } as const
