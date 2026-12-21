@@ -1,0 +1,92 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens. One place for color and type, consumed as Tailwind
+ * utilities (bg-paper, text-ink-soft, bg-line-0 …).
+ *
+ * Each priority line gets a fixed color by its position in the priority
+ * list (line-0 = served first). The order never changes, so a line keeps
+ * its color on every screen. Palette checked for color-blind separation
+ * and 3:1 contrast on white.
+ */
+@theme {
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-paper: #f5f6f8;
+  --color-surface: #ffffff;
+  --color-ink: #17203a;
+  --color-ink-soft: #4a5468;
+  --color-ink-faint: #737d91;
+  --color-rule: #dde1e8;
+  --color-rule-strong: #c5cbd6;
+  --color-focus: #3a6fe0;
+
+  /* Priority lines, in priority order */
+  --color-line-0: #3a6fe0;
+  --color-line-1: #c4820c;
+  --color-line-2: #0e9488;
+  --color-line-3: #8a5cc9;
+  --color-line-4: #d1495b;
+
+  /* Outcomes (always shown with a text label, never color alone) */
+  --color-served: #3f8f62;
+  --color-served-ink: #2b6646;
+  --color-abandoned: #c8452f;
+  --color-abandoned-ink: #9e2f1b;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: 'ss01', 'cv11';
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  /* Visible focus for keyboard users only */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: #c9d8fb;
+  }
+
+  dialog::backdrop {
+    background: rgb(23 32 58 / 0.35);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A newly called number rolls in, so staff and customers notice the change. */
+.ticket-in {
+  animation: ticket-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes ticket-in {
+  from {
+    transform: translateY(0.25em);
+    opacity: 0;
+  }
+}
