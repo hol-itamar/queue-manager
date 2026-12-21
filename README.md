@@ -28,4 +28,21 @@ future req:
 - special server for specific priory line (for online queue for example)
 
 problems:
-the sqlite cannot save datetime type, for now is only time type
+the sqlite cannot save datetime type, for now is only time type, for this 2-day task is acceptably, can be changed later
+
+acknolgment
+-
+1. repo class get for its functions only tickets, because it will be much easier according to modularity to change the ticket 
+    structure if needed, only thing need changing is the table and the insertion string.
+2. serial.id is int type and have 4,294,967,296 possibilities, it's ok to not reset it for this 2-day task.
+
+
+to add:
+-
+1. a
+2. b
+3. c
+4. c
+5. c
+6. c
+7. c

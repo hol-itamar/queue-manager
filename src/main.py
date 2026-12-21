@@ -24,7 +24,7 @@ class Ticket(BaseModel):
 
 @app.post("/api/queue")
 async def post_queue(ticket: Ticket):
-    line_id, priority, estimated_waiting_time, joined_at, position = service.add_queue(ticket.name, ticket.priority)
+    line_id, priority, estimated_waiting_time, joined_at, position = service.add_ticket(ticket.name, ticket.priority)
     return {"ticket": {"id": line_id, "name": ticket.name, "priority": priority, "joined_at": joined_at},
             "position": position, "average_wait_seconds": estimated_waiting_time}
 
@@ -37,10 +37,13 @@ async def get_line():
 
 @app.post("/api/queue/serve")
 async def serve():
+    def queue_is_none(line_id_check):
+        return line_id_check is None
+
     line_id, name, priority, joined_at, ended_at = service.serve_queue()
-    if line_id is None:
+    if queue_is_none(line_id):
         raise HTTPException(status_code=404, detail="Nobody is waiting")
-        return
+
     return {"id": line_id,"name": name, "priority": priority, "joined_at": joined_at,
             "ended_at": ended_at, "outcome": "served", "wait_seconds": ended_at - joined_at}
 
