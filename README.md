@@ -3,7 +3,7 @@
 ## Contents
 
 * **the-site**
-  - the site is running on this address: https://queue-manager-five.vercel.app/
+  - the site is running on this address: https://queue-manager-five.vercel.app/join
  
     
 * **Overview**
