@@ -4,7 +4,7 @@
 #
 
 app = 'queue-manager'
-primary_region = 'iad'
+primary_region = 'fra'
 
 [build]
 [http_service]
