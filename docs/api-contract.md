@@ -14,6 +14,7 @@ The current `API.py` covers part of this contract. The frontend adapts through f
 | Contract | Current API | Frontend handles it by |
 |---|---|---|
 | `POST /api/queue/serve` returns 204 when nobody is waiting | Not handled yet | Disabling **Call next** while every line is empty |
+| Unknown priority → 422 | Joins the last (lowest-priority) line, and the ticket shows that line | Nothing needed: the Join screen only offers real lines |
 | `GET /api/history` returns a `Page` | Returns the latest `limit` rows | Fetching up to 200 rows, then paging and filtering in the browser |
 | `GET /api/stats` | Not implemented | Calculating stats from the line and history |
 | `POST /api/auth/login`, `DELETE /api/queue/{id}`, serve `{"priority"}` | Not implemented | Hiding staff sign-in, "Remove from line" and the "Serve from" picker |
