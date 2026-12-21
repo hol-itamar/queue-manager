@@ -1,1 +1,13 @@
-uvicorn API:app --host 0.0.0.0 --port 8080
+app = "queue-manager"
+primary_region = "fra"   # your region
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[mounts]]
+  source = "sqlite_data"
+  destination = "/data"
