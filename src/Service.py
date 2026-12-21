@@ -1,13 +1,15 @@
 from repo import QueueRepo, HistoryRepo
 import time
-from SingleQueue import SingleQueue
+from Ticket import Ticket
 from measurement import average_waiting_time_of_n
 from settings import priority_list, database_table, database_insert, history_max, max_capacity
 
-class Service:
-    def __init__(self, folder="", average_size=10):
-        # todo::finish edge cases
 
+
+
+class Service:
+
+    def __init__(self, folder="", average_size=10):
         if history_max < 0:
             raise Exception(f"history capacity can't be negative, it received: {history_max}")
         if type(history_max) != int:
@@ -38,16 +40,17 @@ class Service:
         print("completed building service")
 
 
-    def __create_queue(self, join_id, name, join_time, endtime=None):
-        return SingleQueue(join_id, name, join_time, endtime)
+    @staticmethod
+    def __create_ticket(join_id, name, join_time, endtime=None):
+        return Ticket(join_id, name, join_time, endtime)
 
 
-    def add_queue(self, name, priority=None):
+    def add_ticket(self, name, priority=None):
         """
 
         :param name:
         :param priority:
-        :return:
+        :return: id, priority, waiting time average, time of joining,
         """
         if self.counter >= self.max_capacity:
             raise "sorry! the line is full, you can't be added to the line"
@@ -58,28 +61,35 @@ class Service:
                     return i
             return -1
 
+        def add_ticket_to_queue(queue, push_ticket):
+            return queue.add_to_file(push_ticket)
+
+        def compute_waiting_time(number_of_samples):
+            tickets = self.history.get_n_latest(self.average_size)
+            times = [(tickets[i][3], tickets[i][4]) for i in range(len(tickets))]
+            return average_waiting_time_of_n(times)
+
+
         queues_list_index = find_priority_queue(priority)
         self.serial_id += 1
-        queue = self.__create_queue(self.serial_id , name, time.time())
 
-        accepted = self.queues_list[queues_list_index].add_to_file(queue)
+        ticket = self.__create_ticket(self.serial_id , name, join_time=time.time())
+
+        accepted = add_ticket_to_queue(self.queues_list[queues_list_index], ticket)
 
         if not accepted:
             raise "error: cannot add to line"
 
-        queues = self.history.get_n_latest(self.average_size)
-        times = [(queues[i][3], queues[i][4]) for i in range(len(queues))]
-        statistics = average_waiting_time_of_n(times)
+        statistics = compute_waiting_time(self.average_size)
 
         self.counter += 1
 
-        return self.serial_id, self.priority_list[queues_list_index], statistics, queue.get_joined_at(), self.counter
+        return self.serial_id, self.priority_list[queues_list_index], statistics, ticket.get_joined_at(), self.counter
 
 
     def serve_queue(self):
         """
-
-        :return: (line_id, name)
+        :return: id, name, priority, time of joining, serving time
         """
         def find_first_queue():
             for i in range(len(self.priority_list)):
@@ -87,37 +97,49 @@ class Service:
                     return i
             return -1
 
+        def add_to_history(history_ticket):
+            self.history.add_to_file(history_ticket)
+            self.counter -= 1
+            return history_ticket.get_id(), history_ticket.get_name(), priority_list[
+                index], history_ticket.get_joined_at(), history_ticket.get_serve_time()
+
+
         index = find_first_queue()
 
-        curr_line = (self.queues_list[index].pop_from_file())
-        if not curr_line:
+        next_ticket = (self.queues_list[index].pop_ticket())
+
+        if not next_ticket:
             return None, None, None, None, None
 
-        queue = self.__create_queue(curr_line[1], curr_line[2], curr_line[3], time.time())
-        self.history.add_to_file(queue)
-        self.counter -= 1
-        return queue.get_id(), queue.get_name(), priority_list[index], queue.get_joined_at(), queue.get_serve_time()
+        ticket = self.__create_ticket(join_id=next_ticket[1], name=next_ticket[2],
+                                      join_time=next_ticket[3], endtime=time.time())
+
+        return add_to_history(ticket)
 
 
     def get_line(self):
-        header_list = []
-        queue = []
-        lines = []
+        queues = []
+
         for i in range(len(self.priority_list)):
+
             priority_name = self.priority_list[i]
             repo = self.queues_list[i]
-            header_list.append(f"{priority_name}:")
-            queue.append(repo.get_file())
 
-            lines.append({"priority": priority_name, "tickets": repo.get_file()})
+            queues.append({"priority": priority_name, "tickets": repo.get_file()})
 
-        return lines
+        return queues
+
 
     def get_priority_list(self):
         return self.priority_list
 
+
     def get_max_capacity(self):
         return self.max_capacity
 
+
     def get_history(self, count):
         return self.history.get_n_latest(count)
+
+
+
