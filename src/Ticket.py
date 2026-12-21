@@ -1,18 +1,18 @@
 
-class SingleQueue:
-    def __init__(self, id_queue, name, joined_at, time_being_served=-1):
+class Ticket:
+    def __init__(self, ticket_id, name, joined_at, time_being_served=-1):
         if joined_at < 0:
             raise Exception(f"time of submission must be positive, the given time is: {joined_at}")
         if name is None or name == "":
             raise Exception("name must be given")
 
-        self._id_queue = id_queue
+        self._ticket_id = ticket_id
         self._name = name
         self._joined_at = joined_at
         self._time_being_served = time_being_served
 
     def get_id(self):
-        return self._id_queue
+        return self._ticket_id
 
     def get_name(self):
         return self._name
@@ -27,4 +27,4 @@ class SingleQueue:
         self._time_being_served = serve_time
 
     def make_tuple(self):
-        return (self._id_queue, self._name , self._joined_at, self._time_being_served)
+        return self._ticket_id, self._name , self._joined_at, self._time_being_served
